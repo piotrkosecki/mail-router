@@ -1,0 +1,52 @@
+# Szablon ChatML z obsługą narzędzi dla Bielika 3.2 (obejście renderera Ollama 0.40.22).
+# Linia FROM jest doklejana w ollama-init.
+TEMPLATE """{{- if .Messages }}
+{{- if or .System .Tools }}<|im_start|>system
+{{- if .System }}
+{{ .System }}
+{{- end }}
+{{- if .Tools }}
+
+## Tools
+
+You are provided with tool signatures that you can use to assist with the user's query. You do not have to use a tool if you can respond adequately without it. Do not make assumptions about the values to use in tool calls. If the user's message is missing required parameters or if you do not have an appropriate tool to fulfill the request, inform the user or ask for clarification instead of attempting to call any tools.
+
+If you decide to invoke a tool, you MUST use the following JSON format:
+`<tool_call>{"name": <tool-name>, "arguments": <args-dict>}</tool_call>`
+
+If you need to call several tools at once, emit one <tool_call>...</tool_call> block per call, one after another.
+
+Below is a list of tools in JSON format that you can invoke:
+{{- range .Tools }}
+{"type": "function", "function": {{ .Function }}}
+{{- end }}
+
+If a tool fails, returns nothing useful, or errors, tell the user plainly and do not invent a successful result. In user-visible answers, summarize what the tools returned in ordinary language; do not dump raw JSON or long unformatted payloads.
+{{- end }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+<think></think>{{ if .Content }}{{ .Content }}{{ end }}{{ if .ToolCalls }}<tool_call>{{ range .ToolCalls }}{"name": "{{ .Function.Name }}", "arguments": {{ .Function.Arguments }}}{{ end }}</tool_call>{{ end }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- else if eq .Role "tool" }}<|im_start|>tool
+{{ .Content }}<|im_end|>
+{{ end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+<think></think>{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+<think></think>{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}
+{{ end }}"""
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_start|>user"
+PARAMETER stop "<s>"
+PARAMETER temperature 0.1
