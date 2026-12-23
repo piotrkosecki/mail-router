@@ -110,7 +110,7 @@ Install uv and run `uv sync --locked`. The lockfile pins runtime and development
 | `make integration` | Full suite with PostgreSQL and a coverage gate. Requires `TEST_DATABASE_URL`. |
 | `make smoke` | HTTP through real inference to the MailHog inbox |
 | `make evaluate` | Ten labelled classification cases inside the worker, without SMTP |
-| `make infra` | Terraform formatting, validation and mocked plans |
+| `make infra` | OpenTofu formatting, validation and mocked plans |
 
 To run Python directly on the host, start from a stopped stack. `make deps` starts only PostgreSQL, MailHog and Ollama with loopback ports. Then run `make api` and `make worker` in separate terminals. Defaults match `.env.example`. For a native Ollama server, start only `db mailhog` with the two Compose files below, pull the configured model locally and use the same Python commands.
 
@@ -121,4 +121,4 @@ TEST_DATABASE_URL=postgresql://router:local-router@127.0.0.1:5432/router make in
 
 Tests create and drop uniquely named databases. Use a local test server with `CREATEDB` privileges. To benchmark a host model, run `uv run python scripts/evaluate.py`. Treat the cases as a small regression set used during prompt tuning. A fallback is counted separately from a correct tool call.
 
-[CI](.github/workflows/ci.yml) runs the full PostgreSQL suite, builds the application image, checks API readiness and tests the [Terraform Kubernetes configuration](infra/terraform/README.md). Live model checks stay manual to avoid downloading model weights on every commit.
+[CI](.github/workflows/ci.yml) runs the full PostgreSQL suite, builds the application image, checks API readiness and tests the [OpenTofu Kubernetes configuration](infra/opentofu/README.md). Live model checks stay manual to avoid downloading model weights on every commit.

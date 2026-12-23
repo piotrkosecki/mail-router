@@ -1,4 +1,4 @@
-.PHONY: up dev down check test integration smoke evaluate infra deps api worker
+.PHONY: up dev down check test integration smoke evaluate infra infra-lock deps api worker
 
 up:
 	mkdir -p .data/ollama .data/postgres
@@ -45,7 +45,13 @@ evaluate:
 	docker compose exec -T worker python - < scripts/evaluate.py
 
 infra:
-	terraform -chdir=infra/terraform fmt -check
-	terraform -chdir=infra/terraform init -input=false -backend=false -lockfile=readonly
-	terraform -chdir=infra/terraform validate
-	terraform -chdir=infra/terraform test
+	tofu -chdir=infra/opentofu fmt -check
+	tofu -chdir=infra/opentofu init -input=false -backend=false -lockfile=readonly
+	tofu -chdir=infra/opentofu validate
+	tofu -chdir=infra/opentofu test
+
+infra-lock:
+	tofu -chdir=infra/opentofu init -input=false -backend=false
+	tofu -chdir=infra/opentofu providers lock \
+		-platform=linux_amd64 -platform=linux_arm64 \
+		-platform=darwin_amd64 -platform=darwin_arm64

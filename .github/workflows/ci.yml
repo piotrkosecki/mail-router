@@ -21,7 +21,7 @@ jobs:
       TEST_DATABASE_URL: postgresql://postgres:test@127.0.0.1:5432/postgres
       PYDANTIC_AI_NO_BANNER: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
       - run: pipx install uv==0.11.28
@@ -37,10 +37,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: hashicorp/setup-terraform@v3
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
-          terraform_version: 1.13.0
+          tofu_version_file: .opentofu-version
+          tofu_wrapper: false
       - run: make infra
