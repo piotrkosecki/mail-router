@@ -1,0 +1,16 @@
+services:
+  api:
+    volumes:
+      - ./src:/app/src:ro
+    command:
+      - uvicorn
+      - mail_router.main:create_app
+      - --factory
+      - --host=0.0.0.0
+      - --no-proxy-headers
+      - --no-access-log
+      - --reload
+      - --reload-dir=/app/src
+  worker:
+    volumes:
+      - ./src:/app/src:ro

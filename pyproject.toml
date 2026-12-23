@@ -1,0 +1,56 @@
+[project]
+name = "mail-router"
+version = "2.0.0"
+description = "Durable, local-first email routing with FastAPI and Ollama"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "aiosmtplib>=4,<6",
+    "fastapi>=0.168.1,<1",
+    "httpx>=0.29,<1",
+    "openai>=3,<4",
+    "psycopg[binary,pool]>=3.2,<4",
+    "pydantic[email]>=2.14.4,<3",
+    "pydantic-ai-slim[openai]>=2.54,<3",
+    "pydantic-settings>=2.10,<3",
+    "python-dotenv>=1,<2",
+    "uvicorn>=0.57,<1",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.15,<2",
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1,<2",
+    "pytest-cov>=6,<9",
+    "ruff>=0.12,<1",
+]
+
+[build-system]
+requires = ["uv_build==0.11.28"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = ["integration: requires a disposable PostgreSQL database"]
+addopts = "--strict-markers --strict-config"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/mail_router"]
+mypy_path = "src"
+
+[tool.coverage.run]
+branch = true
+source = ["src/mail_router"]

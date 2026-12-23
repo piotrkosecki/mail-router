@@ -1,0 +1,11 @@
+# Run the Python processes on the host. Start only the dependencies you need.
+services:
+  db:
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+  mailhog:
+    ports:
+      - "127.0.0.1:${SMTP_PORT:-1025}:1025"
+  ollama:
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
